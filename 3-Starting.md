@@ -29,12 +29,95 @@
 ```
     Console.WriteLine(tp.Interpret(value));
 ```
+<<<<<<< .mine
 Во фрагменте, структурный объект интерпретируется в виде текста средствами соответствующего метода поляровского типа. Более содержательное использование структурных объектов происходит при отображении структурных объектов в поток байтов (в файл) - это будет запись объекта и извлечении структурных объектов из потока байтов (из файла) - это будет чтение объекта. Отображение обычно производится через бинарную сериализацию/десериализацию. Чтобы это стало понятнее, продолжим наш тест. Введем новый тип - последовательность записей уже введенного типа, далее сделаем константное значение этого типа, проверим отладочным выводом, откроем файл и запишем структурное значение в файл:
 ```
 ```
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+=======
+Во фрагменте, структурный объект интерпретируется в виде текста средствами соответствующего метода поляровского типа. Более содержательное использование структурных объектов происходит при отображении структурных объектов в поток байтов (в файл) - это будет запись объекта и извлечении структурных объектов из потока байтов (из файла) - это будет чтение объекта. Отображение обычно производится через бинарную сериализацию/десериализацию. Чтобы это стало понятнее, продолжим наш тест. Введем новый тип - последовательность записей объединенного типа:
+```
+Figure = nothing ^ none,
+    point ^ Point,
+    polygon ^ [Point],
+    circle ^ {center: Point, radius: real};
+Point = {x: real, y: real};
+```
+Эти определения преобразуем в функциональную исполняемую форму:
+```
+PType tp_point = new PTypeRecord(
+    new NamedType("x", new PType(PTypeEnumeration.real)),
+    new NamedType("y", new PType(PTypeEnumeration.real)));
+PType tp_figure = new PTypeUnion(
+    new NamedType("nothing", new PType(PTypeEnumeration.none)),
+    new NamedType("point", tp_point),
+    new NamedType("polygon", new PTypeSequence(tp_point)),
+    new NamedType("circle", new PTypeRecord(
+        new NamedType("center", tp_point),
+        new NamedType("radius", new PType(PTypeEnumeration.real)))));
+PType tp_sequ = new PTypeSequence(tp_figure);
+```
+Зададим объект типа tp_sequ и произведем ряд сериализаций и десериализаций 
+```
+object sequ = new object[]
+{
+    new object[] { 1, new object[] { 3.5, 7.8 }},
+    new object[] { 2, new object[] {
+        new object[] { 0.0, 0.0 }, new object[] { 1.0, 0.0 }, new object[] { 1.0, 1.0 }, new object[] { 0.0, 1.0 } } },
+    new object[] { 3, new object[] { new object[] { 5.0, 5.0 }, 4.99 } }
+};
+// Выполним текстовую сериализацию
+TextFlow.Serialize(Console.Out, sequ, tp_sequ);
+Console.WriteLine();
+// Создадим Stream, сделаем бинарную сериализацию, будем считать, что это файл
+Stream stream = new MemoryStream();
+ByteFlow.Serialize(new BinaryWriter(stream), sequ, tp_sequ);
+// Десериализуем стрим (бинарный файл)
+stream.Position = 0L;
+object sequ_1 = ByteFlow.Deserialize(new BinaryReader(stream), tp_sequ);
+// Проверим полученное значение
+Console.WriteLine(tp_sequ.Interpret(sequ_1));
+```
+>>>>>>> .theirs
 Рассмотренный программный код можно скачать из хранилища github.com, репозиторий
 https://github.com/agmarchuk/PolarDB.git , проект GetStarted.
 
